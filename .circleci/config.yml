@@ -86,11 +86,13 @@ jobs:
       - run:
           name: Add to Glossary
           command: |
-            curl --user ${CIRCLECI_API_TOKEN}: \
+            # Triggers the fiverr/glossary build pipeline (v3 runs API). The ids are the glossary project and its pipeline definition.
+            curl -g --request POST \
+              --header "Authorization: Bearer ${CIRCLECI_API_TOKEN}" \
               --header "Content-Type: application/json" \
-              --data "{\"build_parameters\":{\"TRIGGERING_REPOSITORY\":\"${CIRCLE_REPOSITORY_URL}\"}}" \
-              --request POST \
-              https://circleci.com/api/v1.1/project/github/fiverr/glossary/tree/master
+              --data "{\"data\":{\"attributes\":{\"config\":{\"branch\":\"master\"},\"checkout\":{\"branch\":\"master\"},\"parameters\":{\"run_build\":true,\"TRIGGERING_REPOSITORY\":\"${CIRCLE_REPOSITORY_URL}\"}},\"references\":{\"pipeline\":{\"id\":\"6ab2de3f-5352-53aa-a9ce-804022888e89\"}}}}" \
+              --write-out '\nHTTP %{http_code}\n' \
+              "https://circleci.com/api/v3/runs?filter[project_id]=fc1ca7ce-4cbf-4513-b2db-2def5a5e25c3"
 
 workflows:
   version: 2.1
